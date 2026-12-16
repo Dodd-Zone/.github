@@ -30,10 +30,11 @@ npx @dodd-zone/dodd@latest setup
 
 > [!TIP]
 > You need Node.js 24 or newer. `setup` downloads the core release for your platform, verifies it,
-> creates your workspace and starts the dashboard at `localhost:38472`. Then `dodd start` opens it
-> again, and `dodd update` takes the next release.
+> creates your workspace and starts the dashboard at `localhost:38472`. Later, `dodd start` starts the
+> dashboard, `dodd open` opens it and `dodd update` takes the next release. `npx` does not put `dodd`
+> on your PATH: run `npm install -g @dodd-zone/dodd` once, or type `npx @dodd-zone/dodd@latest start`.
 
-<img src="assets/screens/today.jpg" width="100%" alt="The Dōdd dashboard's Today page with sample data: questions from agent sessions, the open agenda and recent sessions to resume.">
+<img src="assets/screens/today.jpg" width="100%" alt="The Dōdd dashboard's Today page with sample data: questions from agent sessions waiting for an answer, and the open agenda below.">
 
 ## Repositories
 
@@ -49,10 +50,11 @@ npx @dodd-zone/dodd@latest setup
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.png">
-  <img src="assets/overview-light.png" width="100%" alt="npx @dodd-zone/dodd (dodd-cli) installs the Dōdd core, which creates and serves your workspace; Claude Code, Codex and Antigravity connect to the workspace. Five optional packs plug into the core: GitHub, Worktrees, Agent integration, Workspace automation and the Health widget.">
+  <img src="assets/overview-light.png" width="100%" alt="npx @dodd-zone/dodd (dodd-cli) installs the Dōdd core, which creates and serves your workspace; Claude Code, Codex and Antigravity connect to the workspace. Five optional packs plug into the core: GitHub, Worktrees, Agent integration, Workspace Automation and the Health Widget.">
 </picture>
 
-Packs are optional: `setup` offers them, or add one later with `dodd packs install <id>`.
+Packs are optional: `setup` offers them. To add one later, stop the dashboard and run
+`dodd packs install <id> --yes` (without `--yes` it only previews).
 
 <details>
 <summary><b>Platform support</b></summary>
@@ -61,7 +63,7 @@ Packs are optional: `setup` offers them, or add one later with `dodd packs insta
 
 Dōdd is used daily on Windows and self-tested on Linux and WSL, with Claude Code, Codex and
 Antigravity. Release builds exist for macOS on Apple silicon, but macOS has never been run or
-tested, so it is marked unverified. The Health widget is Windows only.
+tested, so it is marked unverified. The Health Widget is Windows only.
 
 </details>
 
