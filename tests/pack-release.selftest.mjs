@@ -7,7 +7,8 @@ import { createHash } from 'node:crypto';
 const workflow = fs.readFileSync(new URL('../.github/workflows/pack-release.yml', import.meta.url), 'utf8');
 const build = fs.readFileSync(new URL('../.github/workflows/pack-build.yml', import.meta.url), 'utf8');
 const publish = workflow.split('\n  publish:\n')[1];
-assert(workflow.includes('uses: ./.github/workflows/pack-build.yml'));
+assert(workflow.includes('uses: $/.github/workflows/pack-build.yml'));
+assert(!workflow.includes('uses: ./'));
 assert(!build.includes(': write'));
 assert(!publish.includes('actions/checkout'));
 assert(!workflow.includes('secrets.'));
@@ -31,7 +32,8 @@ async function exercise(fault, upload = true) {
   files.SHA256SUMS = Buffer.from([tar, side].map((f) => hash(files[f]) + '  ' + f + '\n').join(''));
   if (fault === 'extra') files.extra = Buffer.alloc(0);
   if (fault === 'tamper') files[tar] = Buffer.alloc(1);
-  const release = { id: 123, tag_name: tag, published_at: '2026-01-01', draft: false, prerelease: false };
+  const release = { id: 123, tag_name: tag, published_at: '2026-01-01', draft: false, prerelease: false,
+    assets: fault === 'preexisting' ? [{ name: 'SHA256SUMS' }] : [] };
   const event = { action: 'published', repository: { full_name: repo }, release };
   const local = {
     readdirSync: () => Object.keys(files), lstatSync: () => ({ isFile: () => true }),
@@ -73,7 +75,7 @@ async function exercise(fault, upload = true) {
 }
 assert.deepEqual(await exercise(null, false), []);
 for (const good of [null, 'light']) assert.deepEqual(await exercise(good), [tar, side, 'SHA256SUMS']);
-for (const fault of ['extra', 'tamper', 'commit', 'recreated', 'draft', 'pre', 'tag', 'ahead', 'base']) {
+for (const fault of ['extra', 'tamper', 'commit', 'recreated', 'draft', 'pre', 'tag', 'ahead', 'base', 'preexisting']) {
   assert.deepEqual(await exercise(fault), []);
 }
 assert.deepEqual(await exercise('moved'), [tar, side]);

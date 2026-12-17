@@ -16,7 +16,8 @@ jobs:
   build:
     permissions:
       contents: read
-    uses: ./.github/workflows/pack-build.yml
+    # $/ binds the build to this repository at the running commit, never the caller's.
+    uses: $/.github/workflows/pack-build.yml
     with:
       core-sha: ${{ inputs.core-sha }}
       dist: ${{ inputs.dist }}
@@ -94,8 +95,11 @@ jobs:
             const cmp = await get('compare/refs/heads/main...' + commit + '?per_page=1');
             assert(['behind', 'identical'].includes(cmp.status));
             assert.equal(cmp.merge_base_commit.sha, commit);
+            return release;
           }
-          await check();
+          const first = await check();
+          assert(Array.isArray(first.assets));
+          assert(!first.assets.some((a) => files.includes(a.name)), 'release already has a pack asset');
           if (process.argv[2] === 'upload') {
             for (const [i, file] of files.entries()) {
               if (i === 2) await check(); // publish the completion marker last

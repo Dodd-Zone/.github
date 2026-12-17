@@ -34,10 +34,11 @@ compatibility ranges and release permissions have been reviewed.
 
 The [caller event](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)
 selects the path. Manual dispatch calls [pack-build.yml](.github/workflows/pack-build.yml)
-directly. This runs the same read-only build and verification as a release
-without transferring assets, attesting or publishing. Only a stable
+directly. This runs the same read-only build as a release, without the tag and
+`main` checks, asset transfer, attestation or publication. Only a stable
 [published release](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release)
-can reach the write job. The release workflow calls the build at the same
+can reach the write job. The release workflow calls the build through `$/`, so it
+runs from this repository at the same
 commit with read access. The caller grants only the release invocation contents,
 attestations and id-token write access. No secrets are passed. The build uses
 [full tag history](https://github.com/actions/checkout), a pinned core and
@@ -49,8 +50,8 @@ checks the event against the live release and peeled tag on main, then
 both files in the exact checksum list. It rechecks the release before
 [uploading by release ID](https://docs.github.com/en/rest/releases/assets#upload-a-release-asset)
 and again before the final checksum file. An existing name or mismatched
-server digest fails the job. Inspect partial releases before retrying. Never
-consume a partial set. Verification must bind the source pack and tag to
+server digest fails the job, and a release that already holds any pack asset is
+refused. Delete a partial set's assets before retrying, and never consume one. Verification must bind the source pack and tag to
 [this reusable signer](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/increase-security-rating).
 
 Run `node tests/pack-release.selftest.mjs` with Node 24+ for simulated API
