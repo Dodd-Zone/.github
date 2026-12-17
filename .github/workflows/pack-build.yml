@@ -1,0 +1,83 @@
+name: Pack build
+on:
+  workflow_call:
+    inputs:
+      core-sha:
+        description: Reviewed Dodd-Zone/dodd commit containing the producer
+        type: string
+        required: true
+      dist:
+        description: Fresh bundle inventory digest from release-core CI
+        type: string
+        default: ''
+    outputs:
+      artifact:
+        value: ${{ jobs.build.outputs.artifact }}
+
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      artifact: ${{ steps.transfer.outputs.artifact-id }}
+    env:
+      CORE: ${{ inputs.core-sha }}
+      DIST: ${{ inputs.dist }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - name: Accept only a stable published release or a manual rehearsal
+        env:
+          ACTION: ${{ github.event.action }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+          DRAFT: ${{ github.event.release.draft }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" =~ ^Dodd-Zone/dodd-pack-[a-z0-9-]+$ && "$CORE" =~ ^[a-f0-9]{40}$ ]]
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            [[ "$GITHUB_EVENT_NAME" == release && "$ACTION" == published && "$PRERELEASE" == false && "$DRAFT" == false ]]
+            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$GITHUB_REF" == "refs/tags/$TAG" ]]
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: pack
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Dodd-Zone/dodd
+          path: core
+          ref: ${{ inputs.core-sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: core/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Build and read back the exact Git objects
+        run: |
+          set -euo pipefail
+          [[ "$(git -C core rev-parse HEAD)" == "$CORE" ]]
+          pnpm --dir core --filter @dodd/core-lib install --frozen-lockfile --ignore-scripts
+          flags=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            flags+=(--dry-run)
+            TAG="v$(git -C pack show "$GITHUB_SHA:package.json" | node -p "JSON.parse(require('node:fs').readFileSync(0)).version")"
+          fi
+          node core/ops/scripts/build-pack-artifact.mjs --dir pack --out assets \
+            --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --tag "$TAG" --dist "$DIST" "${flags[@]}"
+          cat assets/SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: transfer
+        if: github.event_name == 'release'
+        with:
+          name: pack-${{ github.run_attempt }}
+          path: assets/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0

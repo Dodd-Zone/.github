@@ -1,0 +1,119 @@
+name: Pack release
+on:
+  workflow_call:
+    inputs:
+      core-sha:
+        description: Reviewed Dodd-Zone/dodd commit containing the producer
+        type: string
+        required: true
+      dist:
+        description: Fresh bundle inventory digest from release-core CI
+        type: string
+        default: ''
+
+permissions: {}
+jobs:
+  build:
+    permissions:
+      contents: read
+    # $/ binds the build to this repository at the running commit, never the caller's.
+    uses: $/.github/workflows/pack-build.yml
+    with:
+      core-sha: ${{ inputs.core-sha }}
+      dist: ${{ inputs.dist }}
+
+  publish:
+    needs: build
+    if: github.event_name == 'release' && github.event.action == 'published' && !github.event.release.draft && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Require one immutable build artifact
+        env:
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact }}
+        run: '[[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          path: assets
+      # No checkout, pack code, dependency installation or extraction of the tarball here.
+      - name: Check release identity and the two attestation subjects
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/publish.mjs" <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import { createHash } from 'node:crypto';
+          const { GITHUB_REPOSITORY: repo, GITHUB_REF: ref, GITHUB_SHA: commit, GITHUB_EVENT_PATH, GH_TOKEN } = process.env;
+          const event = JSON.parse(fs.readFileSync(GITHUB_EVENT_PATH));
+          const { tag_name: tag, id } = event.release;
+          assert.match(repo, /^Dodd-Zone\/dodd-pack-[a-z0-9-]+$/);
+          assert.match(tag, /^v\d+\.\d+\.\d+$/);
+          assert.match(commit, /^[a-f0-9]{40}$/);
+          assert.equal(ref, 'refs/tags/' + tag);
+          assert.equal(event.action, 'published');
+          assert.equal(event.repository.full_name, repo);
+          assert(Number.isSafeInteger(id));
+          const name = repo.split('/')[1];
+          const base = name + '-' + tag.slice(1);
+          const files = [base + '.tar.gz', base + '.dodd-release.json', 'SHA256SUMS'];
+          assert.deepEqual(fs.readdirSync('assets').sort(), [...files].sort());
+          const bytes = files.map((file) => {
+            const path = 'assets/' + file;
+            assert(fs.lstatSync(path).isFile());
+            return fs.readFileSync(path);
+          });
+          const hashes = bytes.map((b) => createHash('sha256').update(b).digest('hex'));
+          assert(bytes[2].equals(Buffer.from(files.slice(0, 2).map((f, i) => hashes[i] + '  ' + f + '\n').join(''))));
+          const m = JSON.parse(bytes[1]);
+          assert.deepEqual([m.schema, m.kind, m.repo, m.name, m.tag, m.version, m.commit, m.artifact, m.platform, m.arch],
+            ['dodd.release/1', 'pack', repo, name, tag, tag.slice(1), commit, files[0], null, null]);
+          async function request(url, body) {
+            const headers = { Authorization: 'Bearer ' + GH_TOKEN, Accept: 'application/vnd.github+json' };
+            if (body) headers['Content-Type'] = 'application/octet-stream';
+            const res = await fetch(url, { headers, redirect: 'error', method: body ? 'POST' : 'GET', body });
+            assert.equal(res.status, body ? 201 : 200, 'GitHub status ' + res.status);
+            return res.json();
+          }
+          const get = (p) => request('https://api.github.com/repos/' + repo + '/' + p);
+          async function check() {
+            const release = await get('releases/tags/' + tag);
+            assert.deepEqual([release.id, release.tag_name, release.draft, release.prerelease], [id, tag, false, false]);
+            assert(release.published_at);
+            let obj = (await get('git/ref/tags/' + tag)).object;
+            for (let i = 0; i < 3 && obj.type === 'tag'; i++) {
+              assert.match(obj.sha, /^[a-f0-9]{40}$/);
+              obj = (await get('git/tags/' + obj.sha)).object;
+            }
+            assert.deepEqual([obj.type, obj.sha], ['commit', commit]);
+            const cmp = await get('compare/refs/heads/main...' + commit + '?per_page=1');
+            assert(['behind', 'identical'].includes(cmp.status));
+            assert.equal(cmp.merge_base_commit.sha, commit);
+            return release;
+          }
+          const first = await check();
+          assert(Array.isArray(first.assets));
+          assert(!first.assets.some((a) => files.includes(a.name)), 'release already has a pack asset');
+          if (process.argv[2] === 'upload') {
+            for (const [i, file] of files.entries()) {
+              if (i === 2) await check(); // publish the completion marker last
+              const url = 'https://uploads.github.com/repos/' + repo + '/releases/' + id + '/assets?name=' + file;
+              const asset = await request(url, bytes[i]); // duplicate names fail, never clobber
+              assert.deepEqual([asset.name, asset.state, asset.digest], [file, 'uploaded', 'sha256:' + hashes[i]]);
+            }
+          }
+          JS
+          node "$RUNNER_TEMP/publish.mjs"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: assets/SHA256SUMS
+      - name: Recheck and upload to the event release by ID
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node "$RUNNER_TEMP/publish.mjs" upload
