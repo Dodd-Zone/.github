@@ -6,3 +6,36 @@ Community health files and the organization profile for the Dodd organization.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md` are the defaults for every repository that has none of its own.
 - `.github/ISSUE_TEMPLATE/` and `.github/PULL_REQUEST_TEMPLATE.md` are the default templates. A repository with its own `.github/ISSUE_TEMPLATE/` folder or pull request template keeps its own.
 
+## Pack release workflow
+
+The [reusable workflow](.github/workflows/pack-release.yml) takes a reviewed
+40-character `core-sha` containing the producer. For packs with committed
+bundles, pass `dist` from a successful release-core freshness check. Require the
+entire released-core and candidate matrix first. Pin the workflow to its
+reviewed commit. The pilot caller lives in the GitHub pack's
+`docs/fixtures/pack-release.yml`. Keep callers inactive until their pins,
+compatibility ranges and release permissions have been reviewed.
+
+The [caller event](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)
+selects the path. Manual dispatch calls [pack-build.yml](.github/workflows/pack-build.yml)
+directly. This runs the same read-only build and verification as a release
+without transferring assets, attesting or publishing. Only a stable
+[published release](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release)
+can reach the write job. The release workflow calls the build at the same
+commit with read access. The caller grants only the release invocation contents,
+attestations and id-token write access. No secrets are passed. The build uses
+[full tag history](https://github.com/actions/checkout), a pinned core and
+frozen dependencies with lifecycle scripts disabled.
+
+The publisher downloads the [single artifact by ID](https://github.com/actions/download-artifact),
+checks the event against the live release and peeled tag on main, then
+[attests](https://github.com/actions/attest-build-provenance/blob/4d101475d8b20a2381f78447822ac1eab6504dd8/action.yml)
+both files in the exact checksum list. It rechecks the release before
+[uploading by release ID](https://docs.github.com/en/rest/releases/assets#upload-a-release-asset)
+and again before the final checksum file. An existing name or mismatched
+server digest fails the job. Inspect partial releases before retrying. Never
+consume a partial set. Verification must bind the source pack and tag to
+[this reusable signer](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/increase-security-rating).
+
+Run `node tests/pack-release.selftest.mjs` with Node 24+ for simulated API
+checks. A hosted manual rehearsal is still required before rollout.
