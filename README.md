@@ -54,5 +54,12 @@ server digest fails the job, and a release that already holds any pack asset is
 refused. Delete a partial set's assets before retrying, and never consume one. Verification must bind the source pack and tag to
 [this reusable signer](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/increase-security-rating).
 
+The build refuses a `core-sha` that is not on Dodd-Zone/dodd `main` or `stage`,
+so a commit reachable only through a fork cannot supply the producer. The nested
+`$/` build call resolves to this repository at the pinned commit when a pack
+calls the release workflow by SHA: a hosted probe on December 17, 2026 ran this
+repository's guard and never a `pack-build.yml` placed in the calling pack.
+
 Run `node tests/pack-release.selftest.mjs` with Node 24+ for simulated API
-checks. A hosted manual rehearsal is still required before rollout.
+checks; the `Selftest` workflow runs it on every pull request. A hosted manual
+rehearsal is still required before rollout.
