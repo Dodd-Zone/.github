@@ -48,8 +48,9 @@ jobs:
         run: |
           set -euo pipefail
           for branch in main stage; do
-            status="$(gh api "repos/Dodd-Zone/dodd/compare/$branch...$CORE" --jq .status 2>/dev/null || true)"
+            status="$(gh api "repos/Dodd-Zone/dodd/compare/$branch...$CORE?per_page=1" --jq .status 2>&1 || true)"
             if [[ "$status" == behind || "$status" == identical ]]; then exit 0; fi
+            echo "core-sha $CORE against $branch: ${status:0:200}" >&2
           done
           echo "core-sha $CORE is not on Dodd-Zone/dodd main or stage" >&2
           exit 1
