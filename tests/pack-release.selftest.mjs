@@ -9,6 +9,8 @@ const build = fs.readFileSync(new URL('../.github/workflows/pack-build.yml', imp
 const publish = workflow.split('\n  publish:\n')[1];
 assert(workflow.includes('uses: $/.github/workflows/pack-build.yml'));
 assert(!workflow.includes('uses: ./'));
+assert.match(build, /Require the core commit on Dodd-Zone\/dodd main or stage[\s\S]*compare\/\$branch\.\.\.\$CORE[\s\S]*behind \|\| "\$status" == identical/);
+assert(build.indexOf('Require the core commit') < build.indexOf('repository: Dodd-Zone/dodd'), 'the core commit is checked before core is checked out');
 assert(!build.includes(': write'));
 assert(!publish.includes('actions/checkout'));
 assert(!workflow.includes('secrets.'));
@@ -32,8 +34,8 @@ async function exercise(fault, upload = true) {
   files.SHA256SUMS = Buffer.from([tar, side].map((f) => hash(files[f]) + '  ' + f + '\n').join(''));
   if (fault === 'extra') files.extra = Buffer.alloc(0);
   if (fault === 'tamper') files[tar] = Buffer.alloc(1);
-  const release = { id: 123, tag_name: tag, published_at: '2026-01-01', draft: false, prerelease: false,
-    assets: fault === 'preexisting' ? [{ name: 'SHA256SUMS' }] : [] };
+  const uploaded = fault === 'preexisting' ? [{ name: 'SHA256SUMS' }] : [];
+  const release = { id: 123, tag_name: tag, published_at: '2026-01-01', draft: false, prerelease: false, assets: uploaded };
   const event = { action: 'published', repository: { full_name: repo }, release };
   const local = {
     readdirSync: () => Object.keys(files), lstatSync: () => ({ isFile: () => true }),
@@ -48,6 +50,7 @@ async function exercise(fault, upload = true) {
       assert.equal(url, 'https://uploads.github.com/repos/' + repo + '/releases/123/assets?name=' + file);
       assert.deepEqual(body, files[file]);
       writes.push(file);
+      uploaded.push({ name: file }); // the live release lists what this run already uploaded
       return { status: 201, json: () => ({ name: file, state: 'uploaded', digest: 'sha256:' + hash(body) }) };
     }
     const prefix = 'https://api.github.com/repos/' + repo + '/';

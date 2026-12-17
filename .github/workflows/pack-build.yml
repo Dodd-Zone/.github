@@ -40,6 +40,19 @@ jobs:
             [[ "$GITHUB_EVENT_NAME" == release && "$ACTION" == published && "$PRERELEASE" == false && "$DRAFT" == false ]]
             [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$GITHUB_REF" == "refs/tags/$TAG" ]]
           fi
+      # A 40-hex SHA can also name a commit that exists only in a fork's pull request.
+      # Build only with a producer that is on Dodd-Zone/dodd main or stage.
+      - name: Require the core commit on Dodd-Zone/dodd main or stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for branch in main stage; do
+            status="$(gh api "repos/Dodd-Zone/dodd/compare/$branch...$CORE" --jq .status 2>/dev/null || true)"
+            if [[ "$status" == behind || "$status" == identical ]]; then exit 0; fi
+          done
+          echo "core-sha $CORE is not on Dodd-Zone/dodd main or stage" >&2
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: pack
