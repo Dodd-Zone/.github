@@ -2,70 +2,60 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img src="assets/banner-light.svg" width="100%" alt="Dōdd: many agents, one plan. An open-source local workspace for your coding agents: core, installer and packs. Install with npx @dodd-zone/dodd@latest setup.">
+  <img src="assets/banner-light.svg" width="100%" alt="Dōdd. Many projects. One starting point.">
 </picture>
 
 <p>
-  <a href="https://dodd.zone"><b>Website</b></a> ·
-  <a href="https://github.com/Dodd-Zone/dodd#quick-start"><b>Install</b></a> ·
+  <a href="https://dodd.zone/"><b>Website</b></a> ·
+  <a href="https://github.com/Dodd-Zone/dodd#quick-start"><b>Setup</b></a> ·
   <a href="https://github.com/Dodd-Zone/dodd/blob/main/docs/README.md"><b>Docs</b></a> ·
   <a href="https://github.com/Dodd-Zone/dodd/releases"><b>Releases</b></a> ·
   <a href="https://github.com/Dodd-Zone/dodd/blob/main/CHANGELOG.md"><b>Changelog</b></a>
 </p>
 
-<a href="https://github.com/Dodd-Zone/dodd/releases/latest"><img alt="Latest core release" src="https://img.shields.io/github/v/release/Dodd-Zone/dodd?style=flat-square&label=core"></a>
-<a href="https://www.npmjs.com/package/@dodd-zone/dodd"><img alt="Installer on npm" src="https://img.shields.io/npm/v/@dodd-zone/dodd?style=flat-square&label=npm%20%40dodd-zone%2Fdodd"></a>
-<a href="https://github.com/Dodd-Zone/dodd/blob/main/docs/setup.md#1-prerequisites"><img alt="Node 24 or newer" src="https://img.shields.io/badge/node-%3E%3D24-5f6b69?style=flat-square"></a>
-<a href="https://github.com/Dodd-Zone/dodd/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/Dodd-Zone/dodd?style=flat-square"></a>
-
 </div>
 
-**Dōdd** is an open-source, local workspace for one person's AI-assisted work. Tasks, missions, notes
-and session logs live in a Markdown folder you own. A dashboard, a scheduler, an MCP server and a
-Claude Code plugin let you and your coding agents plan, review and hand work over in one place.
+Start each coding session in one local workspace. A connected agent can look up the project,
+read its rules and linked tasks, and resume from a saved handoff.
+
+<picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/workspace-compact-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/workspace-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workspace-dark.svg">
+  <img src="assets/workspace-light.svg" width="100%" alt="Claude Code, Codex, Antigravity and an agent running in T3 Code can read project context and work records using local MCP or workspace access. They can record progress and handoffs, and suggest lessons for your review.">
+</picture>
+
+## Start with one command
+
+With Node.js 24 or newer, run:
 
 ```bash
 npx @dodd-zone/dodd@latest setup
 ```
 
-> [!TIP]
-> You need Node.js 24 or newer. `setup` downloads the core release for your platform, verifies it,
-> creates your workspace and starts the dashboard at `localhost:38472`. Later, `dodd start` starts the
-> dashboard, `dodd open` opens it and `dodd update` takes the next release. `npx` does not put `dodd`
-> on your PATH: run `npm install -g @dodd-zone/dodd` once, or type `npx @dodd-zone/dodd@latest start`.
-
-<img src="assets/screens/today.jpg" width="100%" alt="The Dōdd dashboard's Today page with sample data: questions from agent sessions waiting for an answer, and the open agenda below.">
+Setup installs the core release, creates your workspace and offers agent integrations. See the
+[setup guide](https://github.com/Dodd-Zone/dodd/blob/main/docs/setup.md#install) for platform support, source installation and first launch.
 
 ## Repositories
 
-| Repository | What it is | Status |
+| Repository | What it provides |
+| --- | --- |
+| [Dōdd core](https://github.com/Dodd-Zone/dodd) | Workspace setup, project context, tasks and roadmaps, session logs, review, MCP and a dashboard. |
+| [Dōdd CLI](https://github.com/Dodd-Zone/dodd-cli) | The npm installer and the `dodd` command. |
+| [Website](https://github.com/Dodd-Zone/dodd.zone) | The Dōdd site and visual guides. |
+
+## Optional packs
+
+| Pack | What it adds | Install ID |
 | --- | --- | --- |
-| <img src="assets/icons/mark.svg" width="28" alt=""> [**dodd**](https://github.com/Dodd-Zone/dodd) | The core: dashboard, scheduler, MCP server, Claude Code plugin and the workspace template. Start here. | [![CI](https://img.shields.io/github/actions/workflow/status/Dodd-Zone/dodd/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/Dodd-Zone/dodd/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Dodd-Zone/dodd?style=flat-square&label=release)](https://github.com/Dodd-Zone/dodd/releases/latest) |
-| <img src="assets/icons/terminal.svg" width="28" alt=""> [**dodd-cli**](https://github.com/Dodd-Zone/dodd-cli) | `@dodd-zone/dodd` on npm: the installer and the `dodd` command. | [![CI](https://img.shields.io/github/actions/workflow/status/Dodd-Zone/dodd-cli/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/Dodd-Zone/dodd-cli/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/@dodd-zone/dodd?style=flat-square&label=npm)](https://www.npmjs.com/package/@dodd-zone/dodd) |
-| <img src="assets/icons/github.svg" width="28" alt=""> [**dodd-pack-github**](https://github.com/Dodd-Zone/dodd-pack-github) | Review requests, your pull requests and assigned issues in Inbound and Today. | [![CI](https://img.shields.io/github/actions/workflow/status/Dodd-Zone/dodd-pack-github/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/Dodd-Zone/dodd-pack-github/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/tag/Dodd-Zone/dodd-pack-github?sort=semver&style=flat-square&label=release)](https://github.com/Dodd-Zone/dodd-pack-github/tags) |
-| <img src="assets/icons/branch.svg" width="28" alt=""> [**dodd-pack-worktree-monitoring**](https://github.com/Dodd-Zone/dodd-pack-worktree-monitoring) | `dodd wt` and a Worktrees register on the dashboard. | [![CI](https://img.shields.io/github/actions/workflow/status/Dodd-Zone/dodd-pack-worktree-monitoring/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/Dodd-Zone/dodd-pack-worktree-monitoring/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/tag/Dodd-Zone/dodd-pack-worktree-monitoring?sort=semver&style=flat-square&label=release)](https://github.com/Dodd-Zone/dodd-pack-worktree-monitoring/tags) |
-| <img src="assets/icons/plug.svg" width="28" alt=""> [**dodd-pack-agent-integration**](https://github.com/Dodd-Zone/dodd-pack-agent-integration) | `dodd sync` for Claude Code, Codex and Antigravity homes, and Dōdd's Git checks. | [![CI](https://img.shields.io/github/actions/workflow/status/Dodd-Zone/dodd-pack-agent-integration/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/Dodd-Zone/dodd-pack-agent-integration/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/tag/Dodd-Zone/dodd-pack-agent-integration?sort=semver&style=flat-square&label=release)](https://github.com/Dodd-Zone/dodd-pack-agent-integration/tags) |
-| <img src="assets/icons/commit.svg" width="28" alt=""> [**dodd-pack-workspace-automation**](https://github.com/Dodd-Zone/dodd-pack-workspace-automation) | Scheduled commits of the workspace's content (`content-commit`). | [![CI](https://img.shields.io/github/actions/workflow/status/Dodd-Zone/dodd-pack-workspace-automation/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/Dodd-Zone/dodd-pack-workspace-automation/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/tag/Dodd-Zone/dodd-pack-workspace-automation?sort=semver&style=flat-square&label=release)](https://github.com/Dodd-Zone/dodd-pack-workspace-automation/tags) |
-| <img src="assets/icons/monitor.svg" width="28" alt=""> [**dodd-pack-widget**](https://github.com/Dodd-Zone/dodd-pack-widget) | A small always-on-top Windows widget that shows what needs you. | [![CI](https://img.shields.io/github/actions/workflow/status/Dodd-Zone/dodd-pack-widget/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/Dodd-Zone/dodd-pack-widget/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/tag/Dodd-Zone/dodd-pack-widget?sort=semver&style=flat-square&label=release)](https://github.com/Dodd-Zone/dodd-pack-widget/tags) |
+| [Agent integration](https://github.com/Dodd-Zone/dodd-pack-agent-integration) | Connect Claude Code, Codex and Antigravity. | `agent-integration` |
+| [GitHub](https://github.com/Dodd-Zone/dodd-pack-github) | See which pull requests and issues need your attention. | `github` |
+| [Health Widget](https://github.com/Dodd-Zone/dodd-pack-widget) | See what needs your attention from the Windows desktop. | `widget` |
+| [Workspace Automation](https://github.com/Dodd-Zone/dodd-pack-workspace-automation) | Keep a Git history of workspace content and profiles. | `workspace-automation` |
+| [Worktrees](https://github.com/Dodd-Zone/dodd-pack-worktree-monitoring) | Track branches, pull requests and review evidence. | `worktree-monitoring` |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.png">
-  <img src="assets/overview-light.png" width="100%" alt="npx @dodd-zone/dodd (dodd-cli) installs the Dōdd core, which creates and serves your workspace; Claude Code, Codex and Antigravity connect to the workspace. Five optional packs plug into the core: GitHub, Worktrees, Agent integration, Workspace Automation and the Health Widget.">
-</picture>
-
-Packs are optional: `setup` offers them. To add one later, stop the dashboard and run
-`dodd packs install <id> --yes` (without `--yes` it only previews).
-
-<details>
-<summary><b>Platform support</b></summary>
-
-<br>
-
-Dōdd is used daily on Windows and self-tested on Linux and WSL, with Claude Code, Codex and
-Antigravity. Release builds exist for macOS on Apple silicon, but macOS has never been run or
-tested, so it is marked unverified. The Health Widget is Windows only.
-
-</details>
+Choose compatible packs during setup. To add one later in a versions-layout install with Git,
+stop the dashboard, run `dodd packs install <id> --yes`, and follow the pack’s activation instructions.
 
 ## Contribute
 
