@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/assets/banner-dark.svg">
-  <img src="profile/assets/banner-light.svg" width="100%" alt="Dōdd. Many projects. One starting point.">
-</picture>
+<img src="profile/assets/banner-dark.svg" width="100%" alt="Dōdd. Many projects. One starting point.">
 
 <p>
   <a href="https://dodd.zone/"><b>Website</b></a> ·
