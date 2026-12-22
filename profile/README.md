@@ -1,6 +1,8 @@
 <div align="center">
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/banner-phone-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/banner-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
   <img src="assets/banner-light.svg" width="100%" alt="Dōdd. Many projects. One starting point.">
 </picture>
