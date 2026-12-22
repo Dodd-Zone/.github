@@ -1,10 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/banner-phone-dark.svg">
-  <source media="(max-width: 640px)" srcset="assets/banner-phone-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img src="assets/banner-light.svg" width="100%" alt="Dōdd. Many projects. One starting point.">
+  <source media="(max-width: 640px)" srcset="assets/banner-phone-dark.svg">
+  <img src="assets/banner-dark.svg" width="100%" alt="Dōdd. Many projects. One starting point.">
 </picture>
 
 <p>
@@ -21,10 +19,8 @@ Start each coding session in one local workspace. A connected agent can look up 
 read its rules and linked tasks, and resume from a saved handoff.
 
 <picture>
-  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/workspace-compact-dark.svg">
-  <source media="(max-width: 640px)" srcset="assets/workspace-compact-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/workspace-dark.svg">
-  <img src="assets/workspace-light.svg" width="100%" alt="Claude Code, Codex, Antigravity and an agent running in T3 Code can read project context and work records using local MCP or workspace access. They can record progress and handoffs, and suggest lessons for your review.">
+  <source media="(max-width: 640px)" srcset="assets/workspace-compact-dark.svg">
+  <img src="assets/workspace-dark.svg" width="100%" alt="Claude Code, Codex, Antigravity and an agent running in T3 Code can read project context and work records using local MCP or workspace access. They can record progress and handoffs, and suggest lessons for your review.">
 </picture>
 
 ## Start with one command
