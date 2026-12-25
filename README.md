@@ -19,6 +19,15 @@ This repository holds the [Dōdd organization profile](profile/README.md) and sh
 - [Security](SECURITY.md)
 - [Code of conduct](CODE_OF_CONDUCT.md)
 
+## Pack checks
+
+Two parts of every pack's CI live here. Pin both to a reviewed commit.
+
+- [actions/pack-setup](actions/pack-setup/action.yml) checks out the pack and a released Dodd core
+  (`oldest` and `newest` are the two ends of `host.core`, or a tag like `v0.64.0`) and installs the core.
+- [leak-scan.yml](.github/workflows/leak-scan.yml) scans a pack for emails, tokens, user paths and the
+  denylist, in the files and in the history.
+
 ## Pack release workflow
 
 The [reusable workflow](.github/workflows/pack-release.yml) takes a reviewed

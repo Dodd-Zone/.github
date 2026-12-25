@@ -1,0 +1,64 @@
+name: Pack setup
+description: Checks out a Dodd pack and the Dodd core it is tested against, then installs that core.
+
+# The job gets ./pack (the calling repository) and ./core (Dodd-Zone/dodd with its dependencies).
+# The core is public, so no key is needed. Set DODD_CORE_ROOT in the steps that need it.
+inputs:
+  core:
+    description: >-
+      oldest or newest (the two ends of host.core in the pack's dodd.pack.yaml), or a release tag
+      like v0.64.0. A branch or a commit is refused: it could carry code nobody reviewed.
+    required: true
+  candidate:
+    description: A reviewed core commit (40 hex digits). Accepted as `core` only when both are equal.
+    default: ''
+  node:
+    description: Node version
+    required: true
+outputs:
+  core:
+    description: The core that was checked out, like v0.60.0
+    value: ${{ steps.core.outputs.ref }}
+
+runs:
+  using: composite
+  steps:
+    # Git for Windows converts line endings on checkout; the tests compare bytes. New processes also
+    # start faster from the work drive than from the system drive, where TEMP points by default.
+    - name: Git and temporary files as on a developer's machine
+      shell: bash
+      run: |
+        git config --global core.autocrlf false
+        if [ "$RUNNER_OS" = Windows ]; then
+          echo "TEMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          echo "TMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
+        fi
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        path: pack
+        persist-credentials: false
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node }}
+        package-manager-cache: false
+    - name: Which core
+      id: core
+      shell: bash
+      env:
+        CORE: ${{ inputs.core }}
+        CANDIDATE: ${{ inputs.candidate }}
+      run: node "$GITHUB_ACTION_PATH/core-ref.mjs" pack/dodd.pack.yaml "$CORE" "$CANDIDATE" | tee -a "$GITHUB_OUTPUT"
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: Dodd-Zone/dodd
+        ref: ${{ steps.core.outputs.checkout }}
+        path: core
+        persist-credentials: false
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        package_json_file: core/package.json
+    # The packages a pack may import, not the dashboard and its browser tools.
+    - name: Install the core
+      shell: bash
+      working-directory: core
+      run: pnpm install --frozen-lockfile --ignore-scripts --filter "./packages/*" --filter "./services/*"
