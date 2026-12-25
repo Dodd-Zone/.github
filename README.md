@@ -34,9 +34,9 @@ The [reusable workflow](.github/workflows/pack-release.yml) takes a reviewed
 40-character `core-sha` containing the producer. For packs with committed
 bundles, pass `dist` from a successful release-core freshness check. Require the
 entire released-core and candidate matrix first. Pin the workflow to its
-reviewed commit. The pilot caller lives in the GitHub pack's
-`docs/fixtures/pack-release.yml`. Keep callers inactive until their pins,
-compatibility ranges and release permissions have been reviewed.
+reviewed commit. The GitHub pack's `.github/workflows/pack-release.yml` is the
+example. Review the pins, compatibility range and release permissions of a new
+caller before it goes live.
 
 The [caller event](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)
 selects the path. Manual dispatch calls [pack-build.yml](.github/workflows/pack-build.yml)
@@ -63,9 +63,8 @@ refused. Delete a partial set's assets before retrying, and never consume one. V
 The build refuses a `core-sha` that is not on Dodd-Zone/dodd `main` or `stage`,
 so a commit reachable only through a fork cannot supply the producer. The nested
 `$/` build call resolves to this repository at the pinned commit when a pack
-calls the release workflow by SHA: a hosted probe on December 17, 2026 ran this
-repository's guard and never a `pack-build.yml` placed in the calling pack.
+calls the release workflow by SHA, never to a `pack-build.yml` in that pack.
 
 Run `node tests/pack-release.selftest.mjs` with Node 24+ for simulated API
-checks; the `Selftest` workflow runs it on every pull request. A hosted manual
-rehearsal is still required before rollout.
+checks; the `Selftest` workflow runs it on every pull request. Rehearse a new
+caller with a manual run before its first release.
