@@ -50,11 +50,6 @@ runs:
         node "$GITHUB_ACTION_PATH/core-ref.mjs" pack/dodd.pack.yaml "$CORE" "$CANDIDATE" | tee -a "$GITHUB_OUTPUT"
         fetch core Dodd-Zone/dodd "$(sed -n 's/^checkout=//p' "$GITHUB_OUTPUT")"
         test "$(git -C pack rev-parse HEAD)" = "$GITHUB_SHA"
-    # New processes start faster from the work drive than from the system drive, where TEMP points on Windows.
-    - name: Temporary files on the work drive
-      if: runner.os == 'Windows'
-      shell: bash
-      run: printf 'TEMP=%s\nTMP=%s\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
     # pnpm in the version the core names, then the packages a pack may import: not the dashboard and its tools.
     - name: Install the core
       shell: bash
