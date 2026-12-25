@@ -1,0 +1,62 @@
+name: Pack setup
+description: Checks out a Dodd pack and the Dodd core it is tested against, then installs that core.
+
+# The job gets ./pack (the calling repository) and ./core (Dodd-Zone/dodd with its dependencies).
+# The core is public, so no key is needed. Set DODD_CORE_ROOT in the steps that need it.
+inputs:
+  core:
+    description: >-
+      oldest or newest (the two ends of host.core in the pack's dodd.pack.yaml), or a release tag
+      like v0.64.0. A branch or a commit is refused: it could carry code nobody reviewed.
+    required: true
+  candidate:
+    description: A reviewed core commit (40 hex digits). Accepted as `core` only when both are equal.
+    default: ''
+  node:
+    description: Node version
+    required: true
+  packages:
+    description: pnpm filter for the parts of the core to install. Empty installs all of it.
+    default: --filter ./packages/* --filter ./services/*
+outputs:
+  core:
+    description: The core that was checked out, like v0.60.0
+    value: ${{ steps.core.outputs.ref }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node }}
+        package-manager-cache: false
+    # Both repositories are public: a plain fetch of one commit needs no token, and is several times faster on
+    # Windows than actions/checkout. Git for Windows would convert line endings, and the tests compare bytes.
+    - name: Check out the pack and the core
+      id: core
+      shell: bash
+      env:
+        CORE: ${{ inputs.core }}
+        CANDIDATE: ${{ inputs.candidate }}
+      run: |
+        git config --global core.autocrlf false
+        fetch() { # <folder> <repository> <ref>
+          git init -q "$1"
+          git -C "$1" remote add origin "$GITHUB_SERVER_URL/$2"
+          git -C "$1" fetch -q --depth 1 origin "$3"
+          git -C "$1" checkout -q --detach FETCH_HEAD
+        }
+        fetch pack "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+        node "$GITHUB_ACTION_PATH/core-ref.mjs" pack/dodd.pack.yaml "$CORE" "$CANDIDATE" | tee -a "$GITHUB_OUTPUT"
+        fetch core Dodd-Zone/dodd "$(sed -n 's/^checkout=//p' "$GITHUB_OUTPUT")"
+        test "$(git -C pack rev-parse HEAD)" = "$GITHUB_SHA"
+    # pnpm in the version the core names, then the packages a pack may import: not the dashboard and its tools.
+    - name: Install the core
+      shell: bash
+      working-directory: core
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: |
+        npm install --global --silent --ignore-scripts "$(node -p "require('./package.json').packageManager.split('+')[0]")"
+        set -f # the filters are patterns for pnpm, not for the shell
+        pnpm install --frozen-lockfile --ignore-scripts $PACKAGES

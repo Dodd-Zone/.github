@@ -1,0 +1,46 @@
+name: Leak scan
+
+# Called by the packs' leak-scan.yml. The core's scanner (ops/scripts/leak-scan.mjs) looks for emails, token
+# shapes and absolute user paths, plus the organization's denylist: a secret passed through env and never
+# printed. With the denylist it also scans every version in the history. Pull requests from forks get no
+# secrets and run the generic rules only. Exceptions, each with a reason, live in .leak-scan-allow.json.
+on:
+  workflow_call:
+    secrets:
+      LEAK_SCAN_DENYLIST:
+        required: false
+
+permissions: {}
+jobs:
+  leak-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: pack
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Dodd-Zone/dodd
+          ref: refs/tags/v0.60.0
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Leak scan
+        env:
+          LEAK_SCAN_DENYLIST: ${{ secrets.LEAK_SCAN_DENYLIST }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -z "$LEAK_SCAN_DENYLIST" ]; then
+            node core/ops/scripts/leak-scan.mjs --root pack
+          else
+            node core/ops/scripts/leak-scan.mjs --root pack --require-denylist
+            node core/ops/scripts/leak-scan.mjs --root pack --require-denylist --history
+          fi
