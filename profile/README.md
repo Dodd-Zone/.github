@@ -23,6 +23,10 @@ read its rules and linked tasks, and resume from a saved handoff.
   <img src="assets/workspace-dark.svg" width="100%" alt="Claude Code, Codex, Antigravity and an agent running in T3 Code can read project context and work records using local MCP or workspace access. They can record progress and handoffs, and suggest lessons for your review.">
 </picture>
 
+<img src="assets/overview.webp" width="100%" alt="The Overview of Dōdd in a browser window and on a phone, with made-up projects: decisions that wait, overdue tasks, projects that need attention and the next seven days.">
+
+[Take the tour](https://dodd.zone/tour/) to see each part of the dashboard.
+
 ## Start with one command
 
 You need Node.js 24 or newer. Install Git too: packs and project folders need it. Then run:
