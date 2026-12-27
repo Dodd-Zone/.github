@@ -22,7 +22,7 @@ pnpm install
 pnpm -r typecheck
 ```
 
-Then run the self-tests for what you changed. The core lists them in its README under "Checks", for example `pnpm --filter @dodd/tasks selftest`. Packs run theirs through the scripts in their `package.json` (for example `node scripts/build.mjs selftest`). CI runs the same checks, on Linux for the core and on Linux and Windows for the packs. macOS is not part of the verified set.
+Then run the self-tests for what you changed. In the core, `node ops/scripts/ci-local.mjs --changed` finds and runs them ([Targeted local checks](https://github.com/Dodd-Zone/dodd/blob/main/docs/shipping.md#targeted-local-checks)); one package alone: `pnpm --filter @dodd/tasks selftest`. Packs run theirs through the scripts in their `package.json` (for example `node scripts/build.mjs selftest`). CI runs the same checks, on Linux for the core and on Linux and Windows for the packs. macOS is not part of the verified set.
 
 Also run the leak scan before you push, where the repository has one:
 

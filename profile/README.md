@@ -25,7 +25,7 @@ read its rules and linked tasks, and resume from a saved handoff.
 
 ## Start with one command
 
-With Node.js 24 or newer, run:
+You need Node.js 24 or newer. Install Git too: packs and project folders need it. Then run:
 
 ```bash
 npx @dodd-zone/dodd@latest setup
@@ -46,7 +46,7 @@ Setup installs the core release, creates your workspace and offers agent integra
 
 | Pack | What it adds | Install ID |
 | --- | --- | --- |
-| [Agent integration](https://github.com/Dodd-Zone/dodd-pack-agent-integration) | Connect Claude Code, Codex and Antigravity. | `agent-integration` |
+| [Agent integration](https://github.com/Dodd-Zone/dodd-pack-agent-integration) | Put an agent's settings back after `dodd sync`, and check Git commits for secrets. | `agent-integration` |
 | [GitHub](https://github.com/Dodd-Zone/dodd-pack-github) | See which pull requests and issues need your attention. | `github` |
 | [Health Widget](https://github.com/Dodd-Zone/dodd-pack-widget) | See what needs your attention from the Windows desktop. | `widget` |
 | [Workspace Automation](https://github.com/Dodd-Zone/dodd-pack-workspace-automation) | Keep a Git history of workspace content and profiles. | `workspace-automation` |
