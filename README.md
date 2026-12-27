@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="profile/assets/banner-dark.svg" width="100%" alt="Dōdd. Many projects. One starting point.">
+<img src="profile/assets/banner-dark.svg" width="100%" alt="Dodd. Many projects. One starting point.">
 
 <p>
   <a href="https://dodd.zone/"><b>Website</b></a> ·
@@ -13,7 +13,7 @@
 
 </div>
 
-This repository holds the [Dōdd organization profile](profile/README.md) and shared community policies.
+This repository holds the [Dodd organization profile](profile/README.md) and shared community policies.
 
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)

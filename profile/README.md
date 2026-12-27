@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/banner-phone-dark.svg">
-  <img src="assets/banner-dark.svg" width="100%" alt="Dōdd. Many projects. One starting point.">
+  <img src="assets/banner-dark.svg" width="100%" alt="Dodd. Many projects. One starting point.">
 </picture>
 
 <p>
@@ -23,7 +23,7 @@ read its rules and linked tasks, and resume from a saved handoff.
   <img src="assets/workspace-dark.svg" width="100%" alt="Claude Code, Codex, Antigravity and an agent running in T3 Code can read project context and work records using local MCP or workspace access. They can record progress and handoffs, and suggest lessons for your review.">
 </picture>
 
-<img src="assets/overview.webp" width="100%" alt="The Overview of Dōdd in a browser window and on a phone, with made-up projects: decisions that wait, overdue tasks, projects that need attention and the next seven days.">
+<img src="assets/overview.webp" width="100%" alt="The Overview of Dodd in a browser window and on a phone, with made-up projects: decisions that wait, overdue tasks, projects that need attention and the next seven days.">
 
 [Take the tour](https://dodd.zone/tour/) to see each part of the dashboard.
 
@@ -42,9 +42,9 @@ Setup installs the core release, creates your workspace and offers agent integra
 
 | Repository | What it provides |
 | --- | --- |
-| [Dōdd core](https://github.com/Dodd-Zone/dodd) | Workspace setup, project context, tasks and roadmaps, session logs, review, MCP and a dashboard. |
-| [Dōdd CLI](https://github.com/Dodd-Zone/dodd-cli) | The npm installer and the `dodd` command. |
-| [Website](https://github.com/Dodd-Zone/dodd.zone) | The Dōdd site and visual guides. |
+| [Dodd core](https://github.com/Dodd-Zone/dodd) | Workspace setup, project context, tasks and roadmaps, session logs, review, MCP and a dashboard. |
+| [Dodd CLI](https://github.com/Dodd-Zone/dodd-cli) | The npm installer and the `dodd` command. |
+| [Website](https://github.com/Dodd-Zone/dodd.zone) | The Dodd site and visual guides. |
 
 ## Optional packs
 
