@@ -32,7 +32,12 @@ has(scanStep.text, 'LEAK_SCAN_DENYLIST: ${{ secrets.LEAK_SCAN_DENYLIST }}');
 has(scanStep.text, "FOREIGN: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]') }}");
 has(pinStep.text, 'GH_TOKEN: ${{ github.token }}');
 has(pinStep.text, 'TARGET: ${{ github.base_ref || github.ref_name }}');
-has(yaml, 'fetch-depth: 0');
+// The pack comes as it was pushed, with its whole history and without a key left behind.
+assert(yaml.includes(`        with:
+          path: pack
+          fetch-depth: 0
+          persist-credentials: false
+      - `), 'the checkout of the pack');
 assert(!/^\s+(if|continue-on-error):/m.test(yaml), 'no step is skipped or forgiven');
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'leak-scan-'));
@@ -50,7 +55,10 @@ function pack(...versions) {
   fs.mkdirSync(path.join(dir, '.github/workflows'), { recursive: true });
   git(dir, 'init', '-q');
   for (const files of versions) {
-    for (const [f, t] of Object.entries(files)) fs.writeFileSync(path.join(dir, f), t);
+    for (const [f, t] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
+      fs.writeFileSync(path.join(dir, f), t);
+    }
     git(dir, 'add', '.');
     git(dir, 'commit', '-qm', 'x');
   }
@@ -101,7 +109,8 @@ pin('red', onMain.slice(0, 7), 'stage');
 const other = 'dodd-zone/.github/actions/x@evil';
 pin('red', onMain, 'stage', { files: { '.github/workflows/z.yml': `      - uses: ${other}\n` } });
 pin('red', onMain, 'stage', { files: { '.github/workflows/z.yml': `steps: [{"uses":"${other}"},{"uses":"Dodd-Zone/.github/actions/x@${onMain}"}]\n` } });
-pin('red', onMain, 'stage', { files: { 'action.yml': `    - uses: ${other}\n` } });
+for (const f of ['actions/x/action.yml', 'actions/x/action.yaml', '.github/workflows/prüfung 1.yml']) pin('red', onMain, 'stage', { files: { [f]: `    - uses: ${other}\n` } });
+pin('red', onMain, 'stage', { files: { '.github/workflows/z.yml': '    - uses: Dodd-Zone/.github/actions/x@0\n' } }); // sorts before the good one
 pin('green', onMain, 'main', { files: { '.github/workflows/z.yml': `steps: [{uses: Dodd-Zone/.github/actions/x@${onMain}}]\n` } });
 pin('red', '', 'stage');
 pin('green', '', 'stage', { repo: 'Dodd-Zone/.github' });
