@@ -26,8 +26,14 @@ const step = (name) => {
 };
 const scanStep = step('Leak scan');
 const pinStep = step('Our own pins are reviewed commits');
-assert(scanStep.text.includes('LEAK_SCAN_DENYLIST: ${{ secrets.LEAK_SCAN_DENYLIST }}'));
-assert(scanStep.text.includes('github.event.pull_request.head.repo.full_name != github.repository'));
+// What GitHub fills in can't run here, so these lines are compared whole.
+const has = (text, line) => assert(text.split('\n').some((l) => l.trim() === line), line);
+has(scanStep.text, 'LEAK_SCAN_DENYLIST: ${{ secrets.LEAK_SCAN_DENYLIST }}');
+has(scanStep.text, "FOREIGN: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]') }}");
+has(pinStep.text, 'GH_TOKEN: ${{ github.token }}');
+has(pinStep.text, 'TARGET: ${{ github.base_ref || github.ref_name }}');
+has(yaml, 'fetch-depth: 0');
+assert(!/^\s+(if|continue-on-error):/m.test(yaml), 'no step is skipped or forgiven');
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'leak-scan-'));
 const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -74,22 +80,30 @@ for (const key of ['glp' + 'at-A1b2C3d4E5f6G7h8I9j0', 'gh' + 's_123456_ey' + 'Jh
   scan('red', 'a made-up key in a fork ' + key.slice(0, 4), { list: '', foreign: 'true' });
 }
 
-// 3. The pin check, with a stand-in for gh: "a…" is on main, "b…" only on stage, all others nowhere.
+// 3. The pin check, with a stand-in for gh: "a…" is on main, "b…" only on stage, "d…" is the head of stage, all others nowhere.
 const bin = path.join(work, 'bin');
 fs.mkdirSync(bin);
-fs.writeFileSync(path.join(bin, 'gh'), '#!/bin/bash\ncase "$2" in *main...aaaa*|*stage...aaaa*|*stage...bbbb*) echo behind;; *) echo diverged;; esac\n', { mode: 0o755 });
-function pin(expected, sha, target, repo = 'Dodd-Zone/dodd-pack-github') {
-  pack({ '.github/workflows/ci.yml': sha ? `      - uses: Dodd-Zone/.github/actions/pack-setup@${sha} # note\n` : 'on: push\n' });
+fs.writeFileSync(path.join(bin, 'gh'), '#!/bin/bash\ncase "$2" in *main...aaaa*|*stage...aaaa*|*stage...bbbb*) echo behind;; *stage...dddd*) echo identical;; *) echo diverged;; esac\n', { mode: 0o755 });
+function pin(expected, sha, target, { repo = 'Dodd-Zone/dodd-pack-github', files = {} } = {}) {
+  pack({ '.github/workflows/ci.yml': sha ? `      - uses: Dodd-Zone/.github/actions/pack-setup@${sha} # note\n` : 'on: push\n', ...files });
   const r = run(`PATH="$(cd bin && pwd):$PATH"\n${pinStep.run}`, { TARGET: target, GITHUB_REPOSITORY: repo });
   assert.equal(r.status === 0 ? 'green' : 'red', expected, `pin ${sha} for ${target}: ${r.stdout}${r.stderr}`);
 }
-const [onMain, onStage, foreign] = ['a', 'b', 'c'].map((c) => c.repeat(40));
+const [onMain, onStage, foreign, stageHead] = ['a', 'b', 'c', 'd'].map((c) => c.repeat(40));
 pin('green', onMain, 'main');
 pin('green', onStage, 'stage');
 pin('red', onStage, 'main');
 pin('red', foreign, 'stage');
 pin('red', 'main', 'stage');
+pin('green', stageHead, 'stage');
+pin('red', onMain.slice(0, 7), 'stage');
+// One good pin doesn't cover another, wherever and however it is written.
+const other = 'dodd-zone/.github/actions/x@evil';
+pin('red', onMain, 'stage', { files: { '.github/workflows/z.yml': `      - uses: ${other}\n` } });
+pin('red', onMain, 'stage', { files: { '.github/workflows/z.yml': `steps: [{"uses":"${other}"},{"uses":"Dodd-Zone/.github/actions/x@${onMain}"}]\n` } });
+pin('red', onMain, 'stage', { files: { 'action.yml': `    - uses: ${other}\n` } });
+pin('green', onMain, 'main', { files: { '.github/workflows/z.yml': `steps: [{uses: Dodd-Zone/.github/actions/x@${onMain}}]\n` } });
 pin('red', '', 'stage');
-pin('green', '', 'stage', 'Dodd-Zone/.github');
+pin('green', '', 'stage', { repo: 'Dodd-Zone/.github' });
 fs.rmSync(work, { recursive: true, force: true });
 console.log('leak-scan selftest: ok');

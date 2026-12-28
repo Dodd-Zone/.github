@@ -41,7 +41,8 @@ jobs:
           set -euo pipefail
           branches="main stage"
           if [ "$TARGET" = main ]; then branches=main; fi
-          pins="$(grep -rhoiE "Dodd-Zone/\.github[^[:space:]]*@[^[:space:]#\"']+" pack/.github/workflows | sed 's/.*@//' | sort -u || true)"
+          files="$(git -C pack ls-files '.github/workflows/*' '*action.yml' '*action.yaml')"
+          pins="$(cd pack && xargs -r -d '\n' grep -hoiE "Dodd-Zone/\.github[^[:space:]@]*@[^][:space:]#\"'{},]+" <<< "$files" | sed 's/.*@//' | sort -u || true)"
           if [ -z "$pins" ] && [ "$GITHUB_REPOSITORY" != Dodd-Zone/.github ]; then echo "no pin found" >&2; exit 1; fi
           for pin in $pins; do
             ok=
