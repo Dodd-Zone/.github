@@ -2,8 +2,8 @@ name: Leak scan
 
 # Called by the packs' leak-scan.yml. The core's scanner (ops/scripts/leak-scan.mjs) looks for emails, token
 # shapes and absolute user paths, plus the organization's denylist: a secret passed through env and never
-# printed. With the denylist it also scans every version in the history. Pull requests from forks get no
-# secrets and run the generic rules only. Exceptions, each with a reason, live in .leak-scan-allow.json.
+# printed. With the denylist it also scans every version in the history. Pull requests from forks and
+# from Dependabot get no secrets and run the generic rules only. Exceptions, each with a reason, live in .leak-scan-allow.json.
 on:
   workflow_call:
     secrets:
@@ -26,19 +26,39 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Dodd-Zone/dodd
-          ref: refs/tags/v0.60.0
+          ref: 16d4dbf2b83713d9dcfc8f8813b97ace310fcc75 # v0.66.3
           path: core
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Our own pins are reviewed commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ github.base_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          branches="main stage"
+          if [ "$TARGET" = main ]; then branches=main; fi
+          pins="$(grep -rhoiE "Dodd-Zone/\.github[^[:space:]]*@[^[:space:]#\"']+" pack/.github/workflows | sed 's/.*@//' | sort -u || true)"
+          if [ -z "$pins" ] && [ "$GITHUB_REPOSITORY" != Dodd-Zone/.github ]; then echo "no pin found" >&2; exit 1; fi
+          for pin in $pins; do
+            ok=
+            if [[ "$pin" =~ ^[0-9a-f]{40}$ ]]; then
+              for branch in $branches; do
+                status="$(gh api "repos/Dodd-Zone/.github/compare/$branch...$pin?per_page=1" --jq .status 2>/dev/null || true)"
+                if [[ "$status" == behind || "$status" == identical ]]; then ok=1; fi
+              done
+            fi
+            if [ -z "$ok" ]; then echo "$pin is not on Dodd-Zone/.github: $branches" >&2; exit 1; fi
+          done
       - name: Leak scan
         env:
           LEAK_SCAN_DENYLIST: ${{ secrets.LEAK_SCAN_DENYLIST }}
-          EVENT_NAME: ${{ github.event_name }}
+          FOREIGN: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]') }}
         run: |
-          if [ "$EVENT_NAME" = "pull_request" ] && [ -z "$LEAK_SCAN_DENYLIST" ]; then
+          if [ "$FOREIGN" = true ] && [ -z "$LEAK_SCAN_DENYLIST" ]; then
             node core/ops/scripts/leak-scan.mjs --root pack
           else
             node core/ops/scripts/leak-scan.mjs --root pack --require-denylist

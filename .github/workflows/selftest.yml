@@ -1,8 +1,8 @@
 name: Selftest
 on:
+  # Texts and pictures need no run. So this must never become a required check: it would wait forever on them.
   pull_request:
-  push:
-    branches: [main]
+    paths: ['.github/workflows/**', 'actions/**', 'tests/**']
 permissions: {}
 jobs:
   pack-release:
@@ -20,3 +20,4 @@ jobs:
           package-manager-cache: false
       - run: node tests/pack-release.selftest.mjs
       - run: node tests/core-ref.selftest.mjs
+      - run: node tests/leak-scan.selftest.mjs
