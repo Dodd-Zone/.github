@@ -25,6 +25,8 @@ read its rules and linked tasks, and resume from a saved handoff.
 
 <img src="assets/overview.webp" width="100%" alt="The Overview of Dodd in a browser window and on a phone, with made-up projects: decisions that wait, overdue tasks, projects that need attention and the next seven days.">
 
+**Even Luffy uses Dodd.** He hasn’t found the One Piece yet, but he always finds Zoro.
+
 [Take the tour](https://dodd.zone/tour/) to see each part of the dashboard.
 
 ## Start with one command
