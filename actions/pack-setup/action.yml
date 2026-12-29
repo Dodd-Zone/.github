@@ -48,8 +48,15 @@ runs:
         }
         fetch pack "$GITHUB_REPOSITORY" "$GITHUB_SHA"
         node "$GITHUB_ACTION_PATH/core-ref.mjs" pack/dodd.pack.yaml "$CORE" "$CANDIDATE" | tee -a "$GITHUB_OUTPUT"
-        fetch core Dodd-Zone/dodd "$(sed -n 's/^checkout=//p' "$GITHUB_OUTPUT")"
+        checkout="$(sed -n 's/^checkout=//p' "$GITHUB_OUTPUT")"
+        fetch core Dodd-Zone/dodd "$checkout"
         test "$(git -C pack rev-parse HEAD)" = "$GITHUB_SHA"
+        # The core that arrived is the one that was chosen: a tag carries its own version, a commit is itself.
+        case "$checkout" in
+          refs/tags/v*) got="refs/tags/v$(node -p "require('./core/package.json').version")" ;;
+          *) got="$(git -C core rev-parse HEAD)" ;;
+        esac
+        if [ "$got" != "$checkout" ]; then echo "wanted $checkout, got $got" >&2; exit 1; fi
     # pnpm in the version the core names, then the packages a pack may import: not the dashboard and its tools.
     - name: Install the core
       shell: bash
